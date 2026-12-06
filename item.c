@@ -17,6 +17,7 @@ Item *iniciarItem(int capacidadeMax)
     itens->bonusVida = 0;
     itens->bonusIniciativa = 0;
     itens->poder = 0;
+    itens->dano = (Dado){0, 0, 0};
     return itens;
 }
 
@@ -116,5 +117,24 @@ Item cadastrarItem(Item *itens)
         printf("digite um valor valido!");
         scanf("%d", &itens->poder);
     }
+
+    if (itens->categoria == ARMA_UMA_MAO || itens->categoria == ARMA_DUAS_MAOS)
+    {
+        limpaBuffer();
+        printf("Dano da arma (ex: 1d6, 1d8+1, 2d4): ");
+        fgets(texto, sizeof(texto), stdin);
+        limpaBarra(texto);
+        while (!converteTextoDado(texto, &itens->dano))
+        {
+            printf("Dano invalido! Digite no formato NdF ou NdF+M (ex: 1d6): ");
+            fgets(texto, sizeof(texto), stdin);
+            limpaBarra(texto);
+        }
+    }
+    else
+    {
+        itens->dano = (Dado){0, 0, 0};
+    }
+
     return *itens;
 }

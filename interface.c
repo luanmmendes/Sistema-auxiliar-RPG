@@ -72,6 +72,22 @@ int menuEncontro(){
     return valor;
 }
 
+int menuCombate(){
+    int valor;
+    printf("\n========================== MENU DE COMBATE ========================\n");
+    printf("1 - Preparar combate com o encontro escolhido\n");
+    printf("2 - Exibir participantes e ordem\n");
+    printf("3 - Executar uma rodada\n");
+    printf("4 - Executar ate o encerramento\n");
+    printf("5 - Exibir estado atual\n");
+    printf("6 - Exibir resumo do ultimo combate\n");
+    printf("0 - Voltar ao menu principal\n");
+    printf("===================================================================\n");
+    printf("Escolha uma opcao: ");
+    scanf("%d", &valor);
+    return valor;
+}
+
 int interfaceInventario(){
     int valor;
     printf("\n=========================== INVENTARIO ===========================\n");

@@ -1,5 +1,6 @@
 #ifndef ITEM_H
 #define ITEM_H
+#include "monstro.h"
 
 enum tipoItem{
     ELMO,
@@ -37,7 +38,7 @@ typedef struct Item
     int bonusVida;
     int bonusIniciativa;
     int poder;
-
+    Dado dano;
 
 }Item;
 Item* iniciarItem(int capacidadeMax);

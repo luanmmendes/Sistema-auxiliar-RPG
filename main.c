@@ -4,6 +4,7 @@
 #include "bestiario.h"
 #include "grupo.h"
 #include "encontro.h"
+#include "combate.h"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -14,7 +15,7 @@
 int main(void)
 {
     srand((unsigned int)time(NULL));
-    int opcaoMenuPrincipal, opcaoPersonagem, opcaoBestiario, opcaoEncontro;
+    int opcaoMenuPrincipal, opcaoPersonagem, opcaoBestiario, opcaoEncontro, opcaoCombate;
     int id, menuInventario;
     Personagem *p = iniciarPersonagem(CAPACIDADE);
     int quantidade = 0;
@@ -25,6 +26,11 @@ int main(void)
     int contextoDefinido = 0;
     ConjuntoPropostas propostas;
     inicializaConjuntoPropostas(&propostas);
+
+    Combate combate;
+    inicializaCombate(&combate);
+    int combatePreparado = 0;
+    int fichasAtualizadas = 0;
 
     Bestiario bestiario;
     inicializaBestiario(&bestiario);
@@ -638,7 +644,112 @@ int main(void)
             break;
 
         case 4:
-            printf("\n[Combate] Modulo em desenvolvimento...\n");
+            do
+            {
+                opcaoCombate = menuCombate();
+                switch (opcaoCombate)
+                {
+                case 1:
+                {
+                    if (propostas.indiceEscolhido < 0 || propostas.indiceEscolhido >= propostas.quantidade)
+                    {
+                        printf("Nenhum encontro escolhido ainda! Gere e escolha uma proposta no menu Encontros.\n");
+                        break;
+                    }
+                    int st = preparaCombate(&combate, p, quantidade, &grupo,
+                                            &propostas.propostas[propostas.indiceEscolhido], &bestiario);
+                    if (st == COMB_OK)
+                    {
+                        combatePreparado = 1;
+                        fichasAtualizadas = 0;
+                        printf("Combate preparado com sucesso! (%d personagens vs %d monstros)\n",
+                               combate.quantidadePersonagens, combate.quantidadeMonstros);
+                        exibeOrdem(&combate);
+                    }
+                    else if (st == COMB_SEM_PERSONAGEM_ATIVO)
+                    {
+                        printf("Falha na preparacao: o grupo precisa ter ao menos 1 personagem com PV > 0.\n");
+                    }
+                    else if (st == COMB_ENCONTRO_INVALIDO)
+                    {
+                        printf("Falha na preparacao: encontro invalido.\n");
+                    }
+                    else
+                    {
+                        printf("Falha na preparacao do combate (codigo %d).\n", st);
+                    }
+                    break;
+                }
+                case 2:
+                    if (!combatePreparado)
+                    {
+                        printf("Prepare o combate primeiro (opcao 1)!\n");
+                        break;
+                    }
+                    exibeOrdem(&combate);
+                    break;
+                case 3:
+                    if (!combatePreparado)
+                    {
+                        printf("Prepare o combate primeiro (opcao 1)!\n");
+                        break;
+                    }
+                    if (combate.encerrado)
+                    {
+                        printf("Este combate ja foi encerrado! Prepare um novo combate.\n");
+                        break;
+                    }
+                    executaRodada(&combate);
+                    if (combate.encerrado && !fichasAtualizadas)
+                    {
+                        atualizaPersonagensAposCombate(&combate);
+                        fichasAtualizadas = 1;
+                        exibeResumoCombate(&combate);
+                    }
+                    break;
+                case 4:
+                    if (!combatePreparado)
+                    {
+                        printf("Prepare o combate primeiro (opcao 1)!\n");
+                        break;
+                    }
+                    if (combate.encerrado)
+                    {
+                        printf("Este combate ja foi encerrado! Prepare um novo combate.\n");
+                        break;
+                    }
+                    executaCombate(&combate);
+                    if (combate.encerrado && !fichasAtualizadas)
+                    {
+                        atualizaPersonagensAposCombate(&combate);
+                        fichasAtualizadas = 1;
+                    }
+                    exibeResumoCombate(&combate);
+                    break;
+                case 5:
+                    if (!combatePreparado)
+                    {
+                        printf("Prepare o combate primeiro (opcao 1)!\n");
+                        break;
+                    }
+                    exibeEstadoCombate(&combate);
+                    break;
+                case 6:
+                    if (!combatePreparado)
+                    {
+                        printf("Nenhum combate preparado/executado ainda.\n");
+                        break;
+                    }
+                    exibeResumoCombate(&combate);
+                    break;
+                case 0:
+                    printf("Retornando ao menu principal...\n");
+                    break;
+                default:
+                    printf("Digite um numero valido!\n");
+                    break;
+                }
+            } while (opcaoCombate != 0);
             break;
 
         case 0:
