@@ -6,6 +6,7 @@
 int menu();
 int menuPersonagem();
 int menuBestiario();
+int menuEncontro();
 int lerDadosMonstro(Monstro *m);
 int validaEnumRaca(char* texto);
 int validaEnumClasse(char* texto);

@@ -55,6 +55,23 @@ int menuBestiario(){
     return valor;
 }
 
+int menuEncontro(){
+    int valor;
+    printf("\n========================= MENU DE ENCONTROS =======================\n");
+    printf("1 - Selecionar personagens do grupo\n");
+    printf("2 - Exibir grupo e poder total\n");
+    printf("3 - Informar terreno, periodo e dificuldade\n");
+    printf("4 - Exibir monstros elegiveis\n");
+    printf("5 - Gerar tres propostas\n");
+    printf("6 - Escolher proposta do Mestre\n");
+    printf("7 - Exibir encontro escolhido\n");
+    printf("0 - Voltar ao menu principal\n");
+    printf("===================================================================\n");
+    printf("Escolha uma opcao: ");
+    scanf("%d", &valor);
+    return valor;
+}
+
 int interfaceInventario(){
     int valor;
     printf("\n=========================== INVENTARIO ===========================\n");
