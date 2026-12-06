@@ -1,6 +1,7 @@
 #include "interface.h"
 #include "personagem.h"
 #include "item.h"
+#include "bestiario.h"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -9,10 +10,22 @@
 // comando para rodar o codigo gcc -Wall *.c
 int main(void)
 {
-    int opcaoMenuPrincipal, opcaoPersonagem;
+    int opcaoMenuPrincipal, opcaoPersonagem, opcaoBestiario;
     int id, menuInventario;
     Personagem *p = iniciarPersonagem(CAPACIDADE);
     int quantidade = 0;
+
+    Bestiario bestiario;
+    inicializaBestiario(&bestiario);
+    if (carregaBestiario(&bestiario, "bestiario.txt") == BEST_OK)
+    {
+        printf("Bestiario carregado com sucesso: %d especies.\n", bestiario.quantidade);
+    }
+    else
+    {
+        printf("Aviso: nao foi possivel carregar 'bestiario.txt' completamente. Bestiario iniciado com %d especies.\n",
+               bestiario.quantidade);
+    }
 
     do
     {
@@ -246,7 +259,175 @@ int main(void)
             break;
 
         case 2:
-            printf("\n[Bestiario] Modulo em desenvolvimento...\n");
+            do
+            {
+                opcaoBestiario = menuBestiario();
+                switch (opcaoBestiario)
+                {
+                case 1:
+                {
+                    int idMonstro;
+                    printf("Digite o ID do monstro: ");
+                    scanf("%d", &idMonstro);
+                    const Monstro *m = consultaMonstroPorId(&bestiario, idMonstro);
+                    if (m != NULL)
+                    {
+                        exibeMonstro(m);
+                    }
+                    else
+                    {
+                        printf("Monstro com ID %d nao encontrado!\n", idMonstro);
+                    }
+                    break;
+                }
+                case 2:
+                {
+                    char nomeBusca[50];
+                    limpaBuffer();
+                    printf("Digite o nome do monstro: ");
+                    fgets(nomeBusca, sizeof(nomeBusca), stdin);
+                    limpaBarra(nomeBusca);
+                    Monstro *m = buscaMonstroPorNome(&bestiario, nomeBusca);
+                    if (m != NULL)
+                    {
+                        exibeMonstro(m);
+                    }
+                    else
+                    {
+                        printf("Monstro '%s' nao encontrado!\n", nomeBusca);
+                    }
+                    break;
+                }
+                case 3:
+                {
+                    Monstro novo;
+                    lerDadosMonstro(&novo);
+                    int st = insereMonstro(&bestiario, novo);
+                    if (st == BEST_OK)
+                    {
+                        printf("Monstro '%s' (ID %d) cadastrado com sucesso! Total: %d\n",
+                               novo.nome, novo.id, bestiario.quantidade);
+                    }
+                    else if (st == BEST_ID_DUPLICADO)
+                    {
+                        printf("Ja existe um monstro com ID %d! Operacao recusada.\n", novo.id);
+                    }
+                    else if (st == BEST_CHEIO)
+                    {
+                        printf("Bestiario cheio (maximo %d monstros)! Operacao recusada.\n", MAX_MONSTROS);
+                    }
+                    else
+                    {
+                        printf("Dados invalidos para o monstro! Operacao recusada.\n");
+                    }
+                    break;
+                }
+                case 4:
+                {
+                    int idAlvo;
+                    printf("Digite o ID do monstro que deseja alterar: ");
+                    scanf("%d", &idAlvo);
+                    if (consultaMonstroPorId(&bestiario, idAlvo) == NULL)
+                    {
+                        printf("Monstro com ID %d nao encontrado!\n", idAlvo);
+                        break;
+                    }
+                    Monstro novosDados;
+                    lerDadosMonstro(&novosDados);
+                    int st = alteraMonstro(&bestiario, idAlvo, novosDados);
+                    if (st == BEST_OK)
+                    {
+                        printf("Monstro ID %d alterado com sucesso!\n", idAlvo);
+                    }
+                    else if (st == BEST_ID_DUPLICADO)
+                    {
+                        printf("O novo ID %d ja esta em uso por outro monstro! Alteracao recusada.\n", novosDados.id);
+                    }
+                    else
+                    {
+                        printf("Falha ao alterar monstro (dados invalidos).\n");
+                    }
+                    break;
+                }
+                case 5:
+                {
+                    int idRem;
+                    printf("Digite o ID do monstro que deseja remover: ");
+                    scanf("%d", &idRem);
+                    if (removeMonstro(&bestiario, idRem) == BEST_OK)
+                    {
+                        printf("Monstro ID %d removido com sucesso! Total: %d\n", idRem, bestiario.quantidade);
+                    }
+                    else
+                    {
+                        printf("Monstro com ID %d nao encontrado!\n", idRem);
+                    }
+                    break;
+                }
+                case 6:
+                    listaMonstros(&bestiario);
+                    break;
+                case 7:
+                {
+                    char txtTerreno[40];
+                    limpaBuffer();
+                    printf("Digite o terreno (CAVERNA, RUINAS, FLORESTA, MONTANHA, PLANICIE, DESERTO, URBANO, PANTANO): ");
+                    fgets(txtTerreno, sizeof(txtTerreno), stdin);
+                    limpaBarra(txtTerreno);
+                    Terreno t;
+                    if (!converteTextoTerreno(txtTerreno, &t))
+                    {
+                        printf("Terreno invalido!\n");
+                        break;
+                    }
+                    Monstro *res[MAX_MONSTROS];
+                    int qtd = listaMonstrosPorTerreno(&bestiario, t, res, MAX_MONSTROS);
+                    printf("\n=== MONSTROS EM %s (%d encontrados) ===\n", terrenoParaTexto(t), qtd);
+                    for (int k = 0; k < qtd; k++)
+                    {
+                        printf("[ID: %2d] %-22s | CA: %2d | XP: %4d | Poder: %2d\n",
+                               res[k]->id, res[k]->nome, res[k]->classeArmadura, res[k]->valorXP, res[k]->poder.poderBase);
+                    }
+                    break;
+                }
+                case 8:
+                {
+                    char txtAtiv[40];
+                    limpaBuffer();
+                    printf("Digite o periodo de atividade (DIURNO, NOTURNO, QUALQUER_HORARIO): ");
+                    fgets(txtAtiv, sizeof(txtAtiv), stdin);
+                    limpaBarra(txtAtiv);
+                    Atividade a;
+                    if (!converteTextoAtividade(txtAtiv, &a))
+                    {
+                        printf("Periodo de atividade invalido!\n");
+                        break;
+                    }
+                    Monstro *res[MAX_MONSTROS];
+                    int qtd = listaMonstrosPorAtividade(&bestiario, a, res, MAX_MONSTROS);
+                    printf("\n=== MONSTROS ATIVOS EM %s (%d encontrados) ===\n", atividadeParaTexto(a), qtd);
+                    for (int k = 0; k < qtd; k++)
+                    {
+                        printf("[ID: %2d] %-22s | Atividade: %-16s | Poder: %2d\n",
+                               res[k]->id, res[k]->nome, atividadeParaTexto(res[k]->atividade), res[k]->poder.poderBase);
+                    }
+                    break;
+                }
+                case 9:
+                    if (salvaBestiario(&bestiario, "bestiario-saida.txt") == BEST_OK)
+                    {
+                        printf("Bestiario salvo com sucesso em 'bestiario-saida.txt' (%d especies)!\n",
+                               bestiario.quantidade);
+                    }
+                    break;
+                case 0:
+                    printf("Retornando ao menu principal...\n");
+                    break;
+                default:
+                    printf("Digite um numero valido!\n");
+                    break;
+                }
+            } while (opcaoBestiario != 0);
             break;
 
         case 3:

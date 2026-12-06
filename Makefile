@@ -2,7 +2,7 @@ CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -pedantic -g
 TARGET = personagens
 
-SRCS = main.c personagem.c interface.c inventario.c item.c
+SRCS = main.c personagem.c interface.c inventario.c item.c monstro.c bestiario.c
 OBJS = $(SRCS:.c=.o)
 
 all: $(TARGET)

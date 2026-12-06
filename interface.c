@@ -36,6 +36,25 @@ int menuPersonagem(){
     scanf("%d", &valor);
     return valor;
 }
+int menuBestiario(){
+    int valor;
+    printf("\n========================= MENU DO BESTIARIO =======================\n");
+    printf("1 - Consultar monstro por ID\n");
+    printf("2 - Consultar monstro por nome\n");
+    printf("3 - Cadastrar monstro\n");
+    printf("4 - Alterar monstro\n");
+    printf("5 - Remover monstro\n");
+    printf("6 - Listar monstros\n");
+    printf("7 - Filtrar por terreno\n");
+    printf("8 - Filtrar por periodo de atividade\n");
+    printf("9 - Salvar bestiario\n");
+    printf("0 - Voltar ao menu principal\n");
+    printf("===================================================================\n");
+    printf("Escolha uma opcao: ");
+    scanf("%d", &valor);
+    return valor;
+}
+
 int interfaceInventario(){
     int valor;
     printf("\n=========================== INVENTARIO ===========================\n");
@@ -235,4 +254,261 @@ void exibeEquipamentosPersonagem(const Personagem *p) {
     printf("* Nota: Arma de duas maos bloqueia ambas as maos.\n");
   }
   printf("==============================================================\n");
+}
+
+int lerDadosMonstro(Monstro *m) {
+  if (m == NULL) return 0;
+  char texto[500];
+
+  memset(m, 0, sizeof(*m));
+
+  printf("ID (inteiro positivo): ");
+  scanf("%d", &m->id);
+  while (m->id <= 0) {
+    printf("Digite um ID positivo valido: ");
+    scanf("%d", &m->id);
+  }
+  limpaBuffer();
+
+  printf("Nome: ");
+  fgets(m->nome, sizeof(m->nome), stdin);
+  limpaBarra(m->nome);
+  while (m->nome[0] == '\0') {
+    printf("O nome nao pode ser vazio! Nome: ");
+    fgets(m->nome, sizeof(m->nome), stdin);
+    limpaBarra(m->nome);
+  }
+
+  printf("Descricao: ");
+  fgets(m->descricao, sizeof(m->descricao), stdin);
+  limpaBarra(m->descricao);
+  while (m->descricao[0] == '\0') {
+    printf("A descricao nao pode ser vazia! Descricao: ");
+    fgets(m->descricao, sizeof(m->descricao), stdin);
+    limpaBarra(m->descricao);
+  }
+
+  printf("Frequencia (MUITO_RARO, RARO, INCOMUM, COMUM, MUITO_COMUM): ");
+  fgets(texto, sizeof(texto), stdin);
+  limpaBarra(texto);
+  while (!converteTextoFrequencia(texto, &m->frequencia)) {
+    printf("Frequencia invalida (USE CAIXA ALTA): ");
+    fgets(texto, sizeof(texto), stdin);
+    limpaBarra(texto);
+  }
+
+  printf("Numero encontrado (ex: 4d10): ");
+  fgets(texto, sizeof(texto), stdin);
+  limpaBarra(texto);
+  while (!converteTextoDado(texto, &m->numeroEncontrado)) {
+    printf("Expressao de dado invalida (ex: 2d6): ");
+    fgets(texto, sizeof(texto), stdin);
+    limpaBarra(texto);
+  }
+
+  printf("Covil minimo e maximo (ex: 10 100): ");
+  scanf("%d %d", &m->minimoCovil, &m->maximoCovil);
+  while (m->minimoCovil < 0 || m->maximoCovil < m->minimoCovil) {
+    printf("Faixa invalida! Digite minimo e maximo (>= 0, min <= max): ");
+    scanf("%d %d", &m->minimoCovil, &m->maximoCovil);
+  }
+  limpaBuffer();
+
+  printf("Clima principal (QUALQUER, TEMPERADO, TROPICAL, FRIO, ARIDO): ");
+  fgets(texto, sizeof(texto), stdin);
+  limpaBarra(texto);
+  while (!converteTextoClima(texto, &m->climas[0])) {
+    printf("Clima invalido (USE CAIXA ALTA): ");
+    fgets(texto, sizeof(texto), stdin);
+    limpaBarra(texto);
+  }
+  m->quantidadeClimas = 1;
+
+  printf("Terreno principal (CAVERNA, RUINAS, FLORESTA, MONTANHA, PLANICIE, DESERTO, URBANO, PANTANO): ");
+  fgets(texto, sizeof(texto), stdin);
+  limpaBarra(texto);
+  while (!converteTextoTerreno(texto, &m->terrenos[0])) {
+    printf("Terreno invalido (USE CAIXA ALTA): ");
+    fgets(texto, sizeof(texto), stdin);
+    limpaBarra(texto);
+  }
+  m->quantidadeTerrenos = 1;
+
+  printf("Organizacao (ex: TRIBO, SOLITARIO, BANDO): ");
+  fgets(m->organizacao, sizeof(m->organizacao), stdin);
+  limpaBarra(m->organizacao);
+  while (m->organizacao[0] == '\0') {
+    printf("Organizacao nao pode ser vazia: ");
+    fgets(m->organizacao, sizeof(m->organizacao), stdin);
+    limpaBarra(m->organizacao);
+  }
+
+  printf("Atividade (DIURNO, NOTURNO, QUALQUER_HORARIO): ");
+  fgets(texto, sizeof(texto), stdin);
+  limpaBarra(texto);
+  while (!converteTextoAtividade(texto, &m->atividade)) {
+    printf("Atividade invalida (USE CAIXA ALTA): ");
+    fgets(texto, sizeof(texto), stdin);
+    limpaBarra(texto);
+  }
+
+  printf("Dieta (CARNIVORO, HERBIVORO, ONIVORO, PARASITA, NAO_SE_ALIMENTA): ");
+  fgets(texto, sizeof(texto), stdin);
+  limpaBarra(texto);
+  while (!converteTextoDieta(texto, &m->dieta)) {
+    printf("Dieta invalida (USE CAIXA ALTA): ");
+    fgets(texto, sizeof(texto), stdin);
+    limpaBarra(texto);
+  }
+
+  printf("Inteligencia (0 a 30): ");
+  scanf("%d", &m->inteligencia);
+  while (m->inteligencia < 0 || m->inteligencia > 30) {
+    printf("Digite inteligencia valida (0 a 30): ");
+    scanf("%d", &m->inteligencia);
+  }
+  limpaBuffer();
+
+  printf("Tesouro (ex: NENHUM ou K;O): ");
+  fgets(m->tesouro, sizeof(m->tesouro), stdin);
+  limpaBarra(m->tesouro);
+  while (m->tesouro[0] == '\0') {
+    printf("Tesouro nao pode ser vazio: ");
+    fgets(m->tesouro, sizeof(m->tesouro), stdin);
+    limpaBarra(m->tesouro);
+  }
+
+  printf("Ordem (LEAL, NEUTRO_ORDEM, CAOTICO): ");
+  fgets(texto, sizeof(texto), stdin);
+  limpaBarra(texto);
+  while (!converteTextoOrdem(texto, &m->tendencia.ordem)) {
+    printf("Ordem invalida (USE CAIXA ALTA): ");
+    fgets(texto, sizeof(texto), stdin);
+    limpaBarra(texto);
+  }
+
+  printf("Moralidade (BOM, NEUTRO_MORAL, MAU): ");
+  fgets(texto, sizeof(texto), stdin);
+  limpaBarra(texto);
+  while (!converteTextoMoral(texto, &m->tendencia.moral)) {
+    printf("Moralidade invalida (USE CAIXA ALTA): ");
+    fgets(texto, sizeof(texto), stdin);
+    limpaBarra(texto);
+  }
+
+  printf("CA (-10 a 20): ");
+  scanf("%d", &m->classeArmadura);
+  while (m->classeArmadura < -10 || m->classeArmadura > 20) {
+    printf("Digite CA valida (-10 a 20): ");
+    scanf("%d", &m->classeArmadura);
+  }
+
+  m->movimentos[0].tipo = TERRESTRE;
+  m->movimentos[0].manobrabilidade = MANOB_NENHUMA;
+  printf("Deslocamento terrestre (> 0): ");
+  scanf("%d", &m->movimentos[0].deslocamento);
+  while (m->movimentos[0].deslocamento <= 0) {
+    printf("Digite deslocamento positivo: ");
+    scanf("%d", &m->movimentos[0].deslocamento);
+  }
+  m->quantidadeMovimentos = 1;
+  limpaBuffer();
+
+  printf("Dados de Vida (d8, ex: 1d8-1 ou 2d8): ");
+  fgets(texto, sizeof(texto), stdin);
+  limpaBarra(texto);
+  while (!converteTextoDado(texto, &m->dadosVida) || m->dadosVida.faces != 8) {
+    printf("DV invalido! Deve usar dado de 8 faces (ex: 1d8, 2d8+1): ");
+    fgets(texto, sizeof(texto), stdin);
+    limpaBarra(texto);
+  }
+
+  printf("THAC0 (1 a 25): ");
+  scanf("%d", &m->thac0);
+  while (m->thac0 < 1 || m->thac0 > 25) {
+    printf("Digite THAC0 valido (1 a 25): ");
+    scanf("%d", &m->thac0);
+  }
+  limpaBuffer();
+
+  printf("Nome do ataque principal (ex: ARMA ou MORDIDA): ");
+  fgets(m->ataques[0].nome, sizeof(m->ataques[0].nome), stdin);
+  limpaBarra(m->ataques[0].nome);
+  while (m->ataques[0].nome[0] == '\0') {
+    printf("Nome do ataque nao pode ser vazio: ");
+    fgets(m->ataques[0].nome, sizeof(m->ataques[0].nome), stdin);
+    limpaBarra(m->ataques[0].nome);
+  }
+
+  printf("Dano do ataque principal (ex: 1d6): ");
+  fgets(texto, sizeof(texto), stdin);
+  limpaBarra(texto);
+  while (!converteTextoDado(texto, &m->ataques[0].dano)) {
+    printf("Dado de dano invalido (ex: 1d6): ");
+    fgets(texto, sizeof(texto), stdin);
+    limpaBarra(texto);
+  }
+  m->quantidadeAtaques = 1;
+
+  printf("Resistencia a magia (0 a 100): ");
+  scanf("%d", &m->resistenciaMagia);
+  while (m->resistenciaMagia < 0 || m->resistenciaMagia > 100) {
+    printf("Resistencia a magia invalida (0 a 100): ");
+    scanf("%d", &m->resistenciaMagia);
+  }
+  limpaBuffer();
+
+  printf("Tamanho (PEQUENO, MEDIO, GRANDE, ENORME, GIGANTESCO): ");
+  fgets(texto, sizeof(texto), stdin);
+  limpaBarra(texto);
+  while (!converteTextoTamanho(texto, &m->tamanho)) {
+    printf("Tamanho invalido (USE CAIXA ALTA): ");
+    fgets(texto, sizeof(texto), stdin);
+    limpaBarra(texto);
+  }
+
+  printf("Altura minima e maxima em metros (ex: 1.0 1.5): ");
+  scanf("%f %f", &m->alturaMinima, &m->alturaMaxima);
+  while (m->alturaMinima < 0.0f || m->alturaMaxima < m->alturaMinima) {
+    printf("Alturas invalidas! Digite minima e maxima (>= 0, min <= max): ");
+    scanf("%f %f", &m->alturaMinima, &m->alturaMaxima);
+  }
+
+  printf("Moral (2 a 20): ");
+  scanf("%d", &m->moral);
+  while (m->moral < 2 || m->moral > 20) {
+    printf("Digite moral valida (2 a 20): ");
+    scanf("%d", &m->moral);
+  }
+  limpaBuffer();
+
+  printf("Classificacao moral (ex: INSTAVEL, MEDIO, ESTAVEL, CAMPEAO, FANATICO): ");
+  fgets(m->classificacaoMoral, sizeof(m->classificacaoMoral), stdin);
+  limpaBarra(m->classificacaoMoral);
+  while (m->classificacaoMoral[0] == '\0') {
+    printf("Classificacao moral nao pode ser vazia: ");
+    fgets(m->classificacaoMoral, sizeof(m->classificacaoMoral), stdin);
+    limpaBarra(m->classificacaoMoral);
+  }
+
+  printf("XP (>= 0): ");
+  scanf("%d", &m->valorXP);
+  while (m->valorXP < 0) {
+    printf("XP deve ser >= 0: ");
+    scanf("%d", &m->valorXP);
+  }
+
+  printf("Poder base (>= 0): ");
+  scanf("%d", &m->poder.poderBase);
+  while (m->poder.poderBase < 0) {
+    printf("Poder base deve ser >= 0: ");
+    scanf("%d", &m->poder.poderBase);
+  }
+
+  m->poder.limiteGrupoGrande = 4;
+  strcpy(m->descricaoCombate, "Comportamento padrao de combate.");
+  strcpy(m->habitatSociedade, "Habitat padrao.");
+  strcpy(m->descricaoEcologia, "Ecologia padrao.");
+
+  return 1;
 }

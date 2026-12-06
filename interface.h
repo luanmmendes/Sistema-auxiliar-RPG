@@ -2,8 +2,11 @@
 #define INTERFACE_H
 #include "personagem.h"
 #include "item.h"
+#include "monstro.h"
 int menu();
 int menuPersonagem();
+int menuBestiario();
+int lerDadosMonstro(Monstro *m);
 int validaEnumRaca(char* texto);
 int validaEnumClasse(char* texto);
 int validaEnumItem(char* texto);
