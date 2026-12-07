@@ -4,7 +4,6 @@ Projeto desenvolvido para a disciplina de **Algoritmos e Estruturas de Dados 2**
 
 **Feito por:**
 - Luan Da Cruz Mendes
-- Henrique Rodrigues Ferreira
 
 ---
 
