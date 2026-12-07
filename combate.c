@@ -1,4 +1,4 @@
-#include "combate.h"
+c#include "combate.h"
 #include "dados.h"
 #include <stdio.h>
 #include <stdlib.h>
